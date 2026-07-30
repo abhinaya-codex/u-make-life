@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>U-Make Life</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #2E3440;
+  --glow1: rgba(217,164,65,0.06);
+  --glow2: rgba(143,174,134,0.05);
+  --panel: rgba(236,233,225,0.04);
+  --panelStrong: rgba(236,233,225,0.07);
+  --border: rgba(236,233,225,0.14);
+  --ink: #ECE9E1;
+  --inkDim: rgba(236,233,225,0.5);
+  --inkFaint: rgba(236,233,225,0.32);
+  --gold: #D9A441;
+  --sage: #8FAE86;
+  --rust: #C1614A;
+  --shadow: 0 8px 30px rgba(0,0,0,0.35);
+}
+body.light {
+  --bg: #F3F1EA;
+  --glow1: rgba(217,164,65,0.10);
+  --glow2: rgba(107,141,98,0.08);
+  --panel: rgba(46,52,64,0.03);
+  --panelStrong: rgba(46,52,64,0.05);
+  --border: rgba(46,52,64,0.14);
+  --ink: #2E3440;
+  --inkDim: rgba(46,52,64,0.55);
+  --inkFaint: rgba(46,52,64,0.38);
+  --gold: #B9781F;
+  --sage: #5F8256;
+  --rust: #A8432D;
+  --shadow: 0 8px 24px rgba(46,52,64,0.10);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image: radial-gradient(circle at 15% 8%, var(--glow1), transparent 40%), radial-gradient(circle at 85% 95%, var(--glow2), transparent 45%);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', sans-serif;
+  transition: background 0.4s, color 0.4s;
+  min-height: 100vh;
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.fade-in { animation: fadeIn 0.35s ease both; }
+.slide-in { animation: slideIn 0.3s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes confettiFall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+@keyframes splashPulse { 0%,100% { opacity: 0.55; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.02); } }
+button, input, textarea { font-family: inherit; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.glass { background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(6px); border-radius: 10px; }
+.hover-lift { transition: transform 0.15s, box-shadow 0.15s, background 0.15s; }
+.hover-lift:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.md-body h2 { font-family: 'Fraunces', serif; font-size: 20px; margin: 10px 0 4px; }
+.md-body h3 { font-family: 'Fraunces', serif; font-size: 17px; margin: 8px 0 4px; }
+.md-body h4 { font-family: 'Fraunces', serif; font-size: 15px; margin: 6px 0 4px; }
+.md-body p { margin: 4px 0; line-height: 1.6; }
+.md-body ul { padding-left: 20px; margin: 4px 0; }
+.md-body code { background: var(--panelStrong); padding: 1px 5px; border-radius: 3px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+a { color: var(--gold); }
+#wrap { max-width: 820px; margin: 0 auto; padding: 40px 20px 80px; }
+body.mobile #wrap { padding: 24px 16px 100px; }
+.header-row { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+body.mobile .header-row { flex-direction: column; align-items: flex-start; }
+h1 { font-family: 'Fraunces', serif; font-style: italic; font-weight: 600; font-size: 38px; margin: 0; line-height: 1.1; display: flex; align-items: center; gap: 10px; }
+.ledger-label { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: var(--inkDim); text-transform: uppercase; margin-bottom: 6px; }
+.day-label { font-size: 14px; color: var(--inkDim); margin-top: 4px; }
+.icon-btn { padding: 9px; cursor: pointer; color: var(--ink); border: none; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.pill-btn { padding: 9px 14px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 13px; border-radius: 10px; background: var(--panel); }
+.strip { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+.strip .item { padding: 10px 16px; display: flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+.quote-box { font-family: 'Fraunces', serif; font-style: italic; font-size: 16px; color: var(--sage); text-align: center; padding: 14px 20px; margin-bottom: 28px; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); }
+.panel-label { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.night-panel { padding: 16px; margin-bottom: 28px; border-radius: 10px; border: 1px solid rgba(147,112,219,0.35); background: radial-gradient(circle at 15% 20%, rgba(147,112,219,0.16), transparent 45%), radial-gradient(circle at 85% 80%, rgba(88,101,199,0.14), transparent 50%), linear-gradient(135deg, #171a2e, #1f1b3a); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02); }
+.day-panel { padding: 16px; margin-bottom: 20px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 10%, transparent), color-mix(in srgb, var(--gold) 2%, transparent)); }
+.row-input { flex: 1; background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--ink); font-size: 15px; padding: 6px 4px; min-width: 160px; }
+.add-row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+.plan-item, .task-row-inner { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; }
+.task-table-head { display: grid; grid-template-columns: 1fr 140px 32px; gap: 10px; padding: 0 4px 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--inkFaint); border-bottom: 1px solid var(--border); }
+body.mobile .task-table-head { grid-template-columns: 1fr auto; }
+.task-row-wrap { position: relative; overflow: hidden; border-bottom: 1px dashed var(--border); }
+.task-row-bg { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 16px; font-size: 12px; font-family: 'IBM Plex Mono', monospace; }
+.task-row-fg { display: grid; grid-template-columns: 1fr 140px 32px; gap: 10px; align-items: center; padding: 12px 4px; background: var(--bg); position: relative; touch-action: pan-y; }
+body.mobile .task-row-fg { grid-template-columns: 1fr auto; padding: 16px 4px; }
+.result-btn { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-family: 'IBM Plex Mono', monospace; padding: 6px 8px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--inkDim); }
+.result-btn.done { border-color: color-mix(in srgb, var(--sage) 80%, transparent); background: color-mix(in srgb, var(--sage) 20%, transparent); color: var(--sage); }
+.circle-btn { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--border); background: transparent; color: var(--inkDim); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.circle-btn.done { border-color: var(--sage); background: color-mix(in srgb, var(--sage) 20%, transparent); color: var(--sage); }
+.del-btn { opacity: 0.55; background: none; border: none; color: var(--rust); cursor: pointer; padding: 4px; justify-self: center; }
+.del-btn:hover { opacity: 1; }
+.empty-state { text-align: center; padding: 32px 0; }
+.mood-btn { font-size: 16px; background: transparent; border: 1px solid transparent; border-radius: 6px; cursor: pointer; padding: 3px 6px; }
+.mood-btn.active { background: var(--panelStrong); border-color: var(--gold); }
+textarea.journal { width: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; color: var(--ink); font-family: 'Fraunces', serif; font-style: italic; font-size: 15px; padding: 14px; resize: vertical; line-height: 1.6; }
+.stat-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--inkFaint); margin-top: 6px; font-family: 'IBM Plex Mono', monospace; }
+.filter-btn { font-size: 12px; font-family: 'IBM Plex Mono', monospace; padding: 6px 12px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--inkDim); }
+.filter-btn.active { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 15%, transparent); color: var(--gold); }
+.history-row { width: 100%; display: flex; align-items: center; justify-content: space-between; background: none; border: none; color: var(--ink); padding: 12px 8px; cursor: pointer; text-align: left; }
+.history-wrap:hover { background: rgba(236,233,225,0.03); }
+.history-wrap { border-bottom: 1px dashed var(--border); border-radius: 8px; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.stat-card { background: var(--panelStrong); border-radius: 8px; padding: 12px; }
+.stat-val { font-size: 22px; font-family: 'IBM Plex Mono', monospace; color: var(--gold); }
+.stat-lbl { font-size: 11px; color: var(--inkDim); margin-top: 2px; }
+#bottomNav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around; align-items: center; background: var(--bg); border-top: 1px solid var(--border); padding: 10px 4px calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 40; box-shadow: 0 -4px 16px rgba(0,0,0,0.2); }
+.nav-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; color: var(--inkFaint); cursor: pointer; min-width: 56px; min-height: 44px; justify-content: center; font-size: 10px; font-family: 'IBM Plex Mono', monospace; }
+.nav-btn.active { color: var(--gold); }
+#fab { position: fixed; right: 20px; bottom: 84px; width: 56px; height: 56px; border-radius: 50%; background: var(--gold); color: var(--bg); border: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,0.35); z-index: 41; cursor: pointer; }
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 45; display: flex; align-items: flex-end; }
+.overlay.center { align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,0.55); }
+.sheet { width: 100%; background: var(--bg); border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px)); }
+.modal-card { max-width: 420px; padding: 28px; background: var(--bg); text-align: center; }
+#toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--panelStrong); border: 1px solid var(--border); border-radius: 8px; padding: 10px 18px; font-size: 13px; font-family: 'IBM Plex Mono', monospace; z-index: 60; box-shadow: var(--shadow); display: none; }
+#splash { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 100; }
+#confettiLayer { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+.heat-col { display: flex; flex-direction: column; gap: 3px; }
+.heat-cell { width: 11px; height: 11px; border-radius: 2px; }
+@media print { .no-print { display: none !important; } body { background: white !important; } }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div id="splashLogo" style="animation: splashPulse 1.6s ease-in-out infinite;"></div>
+  <div style="font-family:'Fraunces',serif; font-style:italic; font-size:20px;">U-Make Life</div>
+</div>
+
+<div id="app" style="display:none;">
+  <div id="wrap"></div>
+</div>
+
+<div id="bottomNav" class="no-print" style="display:none;"></div>
+<button id="fab" class="no-print" style="display:none;" aria-label="Add task"></button>
+<div id="quickAddOverlay" class="overlay no-print" style="display:none;"></div>
+<div id="onboardingOverlay" class="overlay center no-print" style="display:none;"></div>
+<div id="confettiLayer"></div>
+<div id="toast" role="status"></div>
+
+<script>
+/* ---------------------------------- constants ---------------------------------- */
+
+const QUOTES = [
+  "Small lines, written daily, become a whole page of progress.",
+  "The ledger doesn't lie — show up, and it shows.",
+  "Today's effort is tomorrow's evidence.",
+  "You don't need a perfect day. You need one honest entry.",
+  "Momentum is just yesterday's discipline, carried forward.",
+  "What gets written down gets done.",
+  "A streak is just a promise you kept to yourself, again.",
+  "Progress hides in the boring, repeated lines.",
+  "Close today's page well, and tomorrow opens easier.",
+  "Consistency is a quiet kind of courage.",
+  "One task at a time is still a whole life, built.",
+  "The page rewards whoever keeps returning to it.",
+];
+const MOODS = [
+  { key: "great", emoji: "😄", label: "Great" },
+  { key: "good", emoji: "🙂", label: "Good" },
+  { key: "okay", emoji: "😐", label: "Okay" },
+  { key: "low", emoji: "😔", label: "Low" },
+  { key: "rough", emoji: "😣", label: "Rough" },
+];
+const STORAGE_KEY = "umakelife-data";
+
+/* Storage adapter: uses Claude's window.storage when running inside the chat
+   preview, and falls back to the browser's own localStorage everywhere else
+   (GitHub Pages, any other static host, or a plain double-clicked file). */
+const hasCloudStorage = typeof window !== "undefined" && !!window.storage;
+
+async function storageGet(k) {
+  if (hasCloudStorage) {
+    try { return await window.storage.get(k, false); }
+    catch (e) { return null; }
+  }
+  try {
+    const raw = localStorage.getItem(k);
+    return raw !== null ? { value: raw } : null;
+  } catch (e) { return null; }
+}
+async function storageSet(k, v) {
+  if (hasCloudStorage) {
+    try { return await window.storage.set(k, v, false); }
+    catch (e) { console.error("Storage error:", e); return null; }
+  }
+  try { localStorage.setItem(k, v); return { value: v }; }
+  catch (e) { console.error("localStorage error:", e); return null; }
+}
+
+/* ---------------------------------- icons (inline SVG) ---------------------------------- */
+
+const ICONS = {
+  plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  trash: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
+  flame: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-1-.5-2-1-2.5.5 3 2 3 2 6a5 5 0 0 1-10 0c0-5 3-6 3-9.5-1 0-2 .5-2 1.5C6 4 9 2 12 2z"/></svg>',
+  check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+  x: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+  sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>',
+  repeat: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+  sparkles: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"/></svg>',
+  target: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>',
+  bar: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 20h18"/><path d="M7 20v-6M12 20V8M17 20v-10"/></svg>',
+  search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  chevronDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  chevronRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  history: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg>',
+};
+function logoMarkSVG(size, color) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <rect x="1" y="1" width="38" height="38" rx="9" stroke="${color}" stroke-width="1.4" opacity="0.5"/>
+    <path d="M12 28 L12 12 Q12 9 15 9 L24 9" stroke="${color}" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <path d="M12 20 L22 20" stroke="${color}" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="27" cy="13" r="2.2" fill="${color}"/>
+  </svg>`;
+}
+
+/* ---------------------------------- date helpers ---------------------------------- */
+
+function todayKey(d = new Date()) {
+  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,"0"), day = String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+function parseKey(k) { const [y,m,d] = k.split("-").map(Number); return new Date(y, m-1, d); }
+function dayName(d = new Date()) { return d.toLocaleDateString("en-US", { weekday: "long" }); }
+function monthDay(d = new Date()) { return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); }
+function shortDate(d) { return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
+function addDays(d, n) { const nd = new Date(d); nd.setDate(nd.getDate()+n); return nd; }
+function pastDates(n) { const arr = []; for (let i=1;i<=n;i++) arr.push(addDays(new Date(), -i)); return arr; }
+function quoteForDate(key) {
+  let hash = 0;
+  for (let i=0;i<key.length;i++) hash = (hash*31 + key.charCodeAt(i)) >>> 0;
+  return QUOTES[hash % QUOTES.length];
+}
+
+/* ---------------------------------- text helpers ---------------------------------- */
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function inlineMd(s) {
+  return s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/`(.+?)`/g,"<code>$1</code>");
+}
+function renderMarkdown(text) {
+  if (!text) return "";
+  const lines = escapeHtml(text).split("\n");
+  let html = "", inList = false;
+  for (let raw of lines) {
+    let line = raw;
+    if (/^\s*[-*]\s+/.test(line)) {
+      if (!inList) { html += "<ul>"; inList = true; }
+      line = inlineMd(line.replace(/^\s*[-*]\s+/, ""));
+      html += `<li>${line}</li>`;
+      continue;
+    } else if (inList) { html += "</ul>"; inList = false; }
+    if (/^###\s+/.test(line)) html += `<h4>${inlineMd(line.replace(/^###\s+/,""))}</h4>`;
+    else if (/^##\s+/.test(line)) html += `<h3>${inlineMd(line.replace(/^##\s+/,""))}</h3>`;
+    else if (/^#\s+/.test(line)) html += `<h2>${inlineMd(line.replace(/^#\s+/,""))}</h2>`;
+    else if (line.trim() === "") html += "<br/>";
+    else html += `<p>${inlineMd(line)}</p>`;
+  }
+  if (inList) html += "</ul>";
+  return html;
+}
+function wordCount(s) { return s.trim() ? s.trim().split(/\s+/).length : 0; }
+function readTimeLabel(words) { return `${Math.max(1, Math.round(words/40))} min`; }
+
+/* ---------------------------------- state ---------------------------------- */
+
+let data = { tasksByDate: {}, notesByDate: {}, moodByDate: {}, plannedByDate: {}, settings: {} };
+let entryNo = 1;
+let ui = {
+  theme: "dark",
+  isMobile: window.matchMedia("(max-width: 768px)").matches,
+  reduceMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  mobileTab: "today",
+  showAnalytics: false,
+  expandedDate: null,
+  historyRange: 7,
+  searchQuery: "",
+  statusFilter: "all",
+  recurring: false,
+  quickAddOpen: false,
+  dailyGoal: 3,
+  prevAllDone: false,
+};
+
+function key() { return todayKey(); }
+function tomorrowKey() { return todayKey(addDays(new Date(), 1)); }
+
+async function persist(next) {
+  data = next;
+  try { await storageSet(STORAGE_KEY, JSON.stringify(next)); }
+  catch (e) { console.error("Failed to save:", e); }
+}
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  t.classList.add("slide-in");
+  setTimeout(() => { t.style.display = "none"; t.classList.remove("slide-in"); }, 2200);
+}
+
+/* ---------------------------------- computed ---------------------------------- */
+
+function todaysTasks() { return data.tasksByDate[key()] || []; }
+function computeStreak() {
+  let streak = 0, d = new Date();
+  while (true) {
+    const k = todayKey(d);
+    const tasks = data.tasksByDate[k];
+    if (tasks && tasks.length > 0 && tasks.every(t => t.done)) { streak++; d = addDays(d, -1); }
+    else break;
+  }
+  return streak;
+}
+function computeLongestStreak() {
+  const keys = Object.keys(data.tasksByDate || {}).sort();
+  let longest = 0, run = 0, prevDate = null;
+  for (const k of keys) {
+    const tasks = data.tasksByDate[k];
+    const complete = tasks && tasks.length > 0 && tasks.every(t => t.done);
+    const d = parseKey(k);
+    if (complete) {
+      if (prevDate && addDays(prevDate,1).getTime() === d.getTime()) run++; else run = 1;
+      longest = Math.max(longest, run);
+      prevDate = d;
+    } else { run = 0; prevDate = null; }
+  }
+  return longest;
+}
+
+/* ---------------------------------- mutations ---------------------------------- */
+
+function addTask() {
+  const input = document.getElementById("taskInput");
+  const text = input.value.trim();
+  if (!text) return;
+  const todays = todaysTasks();
+  const task = { id: `${Date.now()}`, no: entryNo, text, done: false, recurring: ui.recurring };
+  entryNo++;
+  persist({ ...data, tasksByDate: { ...data.tasksByDate, [key()]: [...todays, task] } });
+  input.value = "";
+  renderTodayList();
+  renderMetaStrip();
+  maybeCelebrate();
+}
+function toggleTask(id) {
+  const todays = todaysTasks();
+  const next = todays.map(t => t.id === id ? { ...t, done: !t.done } : t);
+  persist({ ...data, tasksByDate: { ...data.tasksByDate, [key()]: next } });
+  renderTodayList();
+  renderMetaStrip();
+  maybeCelebrate();
+}
+function removeTask(id) {
+  const todays = todaysTasks();
+  const next = todays.filter(t => t.id !== id);
+  persist({ ...data, tasksByDate: { ...data.tasksByDate, [key()]: next } });
+  renderTodayList();
+  renderMetaStrip();
+}
+function addPlannedTask() {
+  const input = document.getElementById("plannedInput");
+  const text = input.value.trim();
+  if (!text) return;
+  const existing = data.plannedByDate?.[tomorrowKey()] || [];
+  const task = { id: `${Date.now()}`, text };
+  persist({ ...data, plannedByDate: { ...data.plannedByDate, [tomorrowKey()]: [...existing, task] } });
+  input.value = "";
+  renderPlanList();
+}
+function removePlannedTask(dateKey, id) {
+  const existing = data.plannedByDate?.[dateKey] || [];
+  persist({ ...data, plannedByDate: { ...data.plannedByDate, [dateKey]: existing.filter(p => p.id !== id) } });
+  renderPlanList();
+}
+function saveNote(val) {
+  persist({ ...data, notesByDate: { ...data.notesByDate, [key()]: val } });
+}
+function saveMood(m) {
+  const current = data.moodByDate?.[key()];
+  const next = current === m ? null : m;
+  persist({ ...data, moodByDate: { ...data.moodByDate, [key()]: next } });
+  renderJournalMood();
+}
+function saveSettings(partial) {
+  persist({ ...data, settings: { ...data.settings, ...partial } });
+}
+
+function autoMigratePlanned() {
+  const plannedToday = data.plannedByDate?.[key()] || [];
+  if (plannedToday.length === 0) return;
+  const existingToday = data.tasksByDate[key()] || [];
+  const moved = plannedToday.map(p => {
+    const t = { id: `${p.id}-auto`, no: entryNo, text: p.text, done: false, recurring: false, fromPlan: true };
+    entryNo++;
+    return t;
+  });
+  data = {
+    ...data,
+    tasksByDate: { ...data.tasksByDate, [key()]: [...existingToday, ...moved] },
+    plannedByDate: { ...data.plannedByDate, [key()]: [] },
+  };
+  persist(data);
+}
+
+/* ---------------------------------- render: header / meta ---------------------------------- */
+
+function renderHeader() {
+  const el = document.getElementById("headerRow");
+  const todays = todaysTasks();
+  const done = todays.filter(t => t.done).length, total = todays.length;
+  const pct = total > 0 ? Math.round((done/total)*100) : 0;
+  const c = 2 * Math.PI * ((ui.isMobile ? 52 : 64) - (ui.isMobile ? 6 : 7)) / 2;
+
+  el.innerHTML = `
+    <div>
+      <div class="ledger-label">Ledger &middot; ${monthDay()}</div>
+      <h1>${logoMarkSVG(ui.isMobile ? 24 : 28, "var(--gold)")} U-Make Life</h1>
+      <div class="day-label">${dayName()}'s entries</div>
+    </div>
+    <div class="no-print" style="display:flex; align-items:center; gap:10px;">
+      <button class="icon-btn hover-lift" id="themeToggleBtn" title="Toggle theme"></button>
+      ${!ui.isMobile ? `<button class="pill-btn hover-lift" id="insightsToggleBtn" style="border:1px solid ${ui.showAnalytics ? "var(--gold)" : "var(--border)"}; color:${ui.showAnalytics ? "var(--gold)" : "var(--ink)"};">${ICONS.bar} Insights</button>` : ""}
+      <div id="progressRing"></div>
+    </div>
+  `;
+  document.getElementById("themeToggleBtn").innerHTML = ui.theme === "dark" ? ICONS.sun : ICONS.moon;
+  document.getElementById("themeToggleBtn").onclick = () => {
+    ui.theme = ui.theme === "dark" ? "light" : "dark";
+    document.body.classList.toggle("light", ui.theme === "light");
+    saveSettings({ theme: ui.theme });
+    renderHeader();
+    renderPlanPanelWrap();
+  };
+  if (!ui.isMobile) document.getElementById("insightsToggleBtn").onclick = () => { ui.showAnalytics = !ui.showAnalytics; renderHeader(); renderAnalytics(); };
+  renderProgressRing(pct, done, total);
+}
+
+function renderProgressRing(percent, done, total) {
+  const size = ui.isMobile ? 52 : 64, stroke = ui.isMobile ? 6 : 7;
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, offset = c - (percent/100)*c;
+  const ringColor = percent >= 100 ? "var(--sage)" : "var(--gold)";
+  document.getElementById("progressRing").innerHTML = `
+    <div style="position:relative; width:${size}px; height:${size}px;">
+      <svg width="${size}" height="${size}" style="transform: rotate(-90deg);">
+        <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="var(--border)" stroke-width="${stroke}" fill="none"/>
+        <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="${ringColor}" stroke-width="${stroke}" fill="none" stroke-linecap="round"
+          stroke-dasharray="${c}" stroke-dashoffset="${offset}" style="transition: stroke-dashoffset 0.6s cubic-bezier(.4,0,.2,1), stroke 0.3s;"/>
+      </svg>
+      <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <span style="font-family:'IBM Plex Mono',monospace; font-size:${ui.isMobile?15:18}px; font-weight:600;">${percent}%</span>
+        <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--inkFaint);">${done}/${total}</span>
+      </div>
+    </div>`;
+}
+
+function renderMetaStrip() {
+  const todays = todaysTasks();
+  const done = todays.filter(t => t.done).length, total = todays.length;
+  const pct = total > 0 ? Math.round((done/total)*100) : 0;
+  renderProgressRing(pct, done, total);
+  const el = document.getElementById("metaStrip");
+  el.innerHTML = `
+    <div class="glass item">${ICONS.flame} <span>${computeStreak()}-day streak</span></div>
+    <div class="glass item">${ICONS.sparkles} <span>Longest: ${computeLongestStreak()} days</span></div>
+    <div class="glass item">${ICONS.target}
+      <label style="display:flex; align-items:center; gap:6px;">Daily goal
+        <input id="dailyGoalInput" type="number" min="1" max="20" value="${ui.dailyGoal}" style="width:42px; background:transparent; border:1px solid var(--border); border-radius:4px; color:var(--ink); padding:2px 4px; font-family:'IBM Plex Mono',monospace;"/>
+      </label>
+    </div>
+  `;
+  document.getElementById("dailyGoalInput").onchange = (e) => {
+    ui.dailyGoal = Number(e.target.value) || 1;
+    saveSettings({ dailyGoal: ui.dailyGoal });
+  };
+}
+
+/* ---------------------------------- render: plan tomorrow ---------------------------------- */
+
+function renderPlanPanelWrap() {
+  const el = document.getElementById("planPanelWrap");
+  const show = !ui.isMobile || ui.mobileTab === "plan";
+  el.style.display = show ? "block" : "none";
+  if (!show) return;
+  el.innerHTML = `
+    <div class="night-panel">
+      <div class="panel-label" style="color:#C9BFF0;">${ICONS.moon} Plan tomorrow, tonight</div>
+      <div class="add-row" style="margin-bottom:0;">
+        <input id="plannedInput" class="row-input" placeholder="What do you want to get done tomorrow?" style="border-bottom:1px solid rgba(147,112,219,0.35); color:#EDE9F7;"/>
+        <button class="hover-lift" id="planItBtn" style="background:rgba(147,112,219,0.15); border:1px solid rgba(147,112,219,0.6); border-radius:6px; color:#C9BFF0; display:flex; align-items:center; gap:6px; padding:8px 14px; cursor:pointer; font-size:13px;">${ICONS.plus} Plan it</button>
+      </div>
+      <div id="plannedList"></div>
+      <div style="font-size:11px; color:rgba(213,207,238,0.5); margin-top:8px; font-family:'IBM Plex Mono',monospace;">
+        These won't count toward tomorrow automatically — you'll choose to add each one when tomorrow comes.
+      </div>
+    </div>
+  `;
+  document.getElementById("planItBtn").onclick = addPlannedTask;
+  document.getElementById("plannedInput").onkeydown = (e) => { if (e.key === "Enter") addPlannedTask(); };
+  renderPlanList();
+}
+function renderPlanList() {
+  const el = document.getElementById("plannedList");
+  if (!el) return;
+  const items = data.plannedByDate?.[tomorrowKey()] || [];
+  el.innerHTML = items.map(p => `
+    <div class="plan-item">
+      <span style="font-size:14px; color:#D5CFEE;">${escapeHtml(p.text)}</span>
+      <button class="del-btn" style="color:#A98FD8; opacity:0.7;" onclick="removePlannedTask('${tomorrowKey()}','${p.id}')">${ICONS.trash}</button>
+    </div>
+  `).join("");
+}
+
+/* ---------------------------------- render: today's tasks ---------------------------------- */
+
+function renderTodayPanelWrap() {
+  const el = document.getElementById("todayPanelWrap");
+  const show = !ui.isMobile || ui.mobileTab === "today";
+  el.style.display = show ? "block" : "none";
+  if (!show) return;
+  el.innerHTML = `
+    <div class="day-panel">
+      <div class="panel-label" style="color:var(--gold);">${ICONS.sun} Today's tasks</div>
+      <div class="add-row">
+        <input id="taskInput" class="row-input" placeholder="Write today's next task..."/>
+        <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--inkDim); font-family:'IBM Plex Mono',monospace;">
+          <input type="checkbox" id="recurringCheck" ${ui.recurring ? "checked" : ""}/> ${ICONS.repeat} repeat
+        </label>
+        <button class="hover-lift" id="addTaskBtn" style="background:var(--gold); border:none; border-radius:6px; color:var(--bg); display:flex; align-items:center; gap:6px; padding:8px 16px; font-weight:600; cursor:pointer;">${ICONS.plus} Add</button>
+      </div>
+      <div class="task-table-head"><span>Task</span><span>Result</span><span></span></div>
+      <div id="taskList"></div>
+    </div>
+  `;
+  document.getElementById("addTaskBtn").onclick = addTask;
+  document.getElementById("taskInput").onkeydown = (e) => { if (e.key === "Enter") addTask(); };
+  document.getElementById("recurringCheck").onchange = (e) => { ui.recurring = e.target.checked; };
+  renderTodayList();
+}
+
+function renderTodayList() {
+  const el = document.getElementById("taskList");
+  if (!el) return;
+  const todays = todaysTasks();
+  if (todays.length === 0) {
+    el.innerHTML = `
+      <div class="empty-state fade-in">
+        <div style="font-size:34px; margin-bottom:8px;">🖋️</div>
+        <div style="color:var(--inkDim); font-style:italic; font-family:'Fraunces',serif; font-size:16px;">A blank page waiting for its first line.</div>
+        <div style="color:var(--inkFaint); font-size:13px; margin-top:4px;">Add as many tasks as today calls for.</div>
+      </div>`;
+    return;
+  }
+  el.innerHTML = todays.map(t => `
+    <div class="task-row-wrap" data-id="${t.id}">
+      <div class="task-row-bg"></div>
+      <div class="task-row-fg">
+        <span style="font-size:16px; color:${t.done ? "var(--inkFaint)" : "var(--ink)"}; text-decoration:${t.done ? "line-through" : "none"};">
+          <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--inkFaint); margin-right:8px;">${String(t.no).padStart(2,"0")}</span>
+          ${escapeHtml(t.text)}
+          ${t.recurring ? `<span style="margin-left:6px; vertical-align:middle; color:var(--inkFaint);">${ICONS.repeat}</span>` : ""}
+          ${t.fromPlan ? `<span title="Added from last night's plan" style="margin-left:6px; vertical-align:middle; color:#A98FD8;">${ICONS.moon}</span>` : ""}
+        </span>
+        ${ui.isMobile
+          ? `<button class="circle-btn ${t.done ? "done" : ""}" onclick="toggleTask('${t.id}')">${t.done ? ICONS.check : ICONS.x}</button>`
+          : `<button class="result-btn ${t.done ? "done" : ""}" onclick="toggleTask('${t.id}')">${t.done ? ICONS.check : ICONS.x} ${t.done ? "Completed" : "Pending"}</button>
+             <button class="del-btn" onclick="removeTask('${t.id}')">${ICONS.trash}</button>`
+        }
+      </div>
+    </div>
+  `).join("");
+
+  if (ui.isMobile) attachSwipeHandlers();
+}
+
+function attachSwipeHandlers() {
+  document.querySelectorAll(".task-row-wrap").forEach(wrap => {
+    const id = wrap.dataset.id;
+    const fg = wrap.querySelector(".task-row-fg");
+    const bg = wrap.querySelector(".task-row-bg");
+    let startX = null, dragX = 0, dragging = false;
+    fg.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; dragging = true; });
+    fg.addEventListener("touchmove", (e) => {
+      if (!dragging || startX === null) return;
+      dragX = Math.max(-120, Math.min(120, e.touches[0].clientX - startX));
+      fg.style.transform = `translateX(${dragX}px)`;
+      fg.style.transition = "none";
+      if (dragX > 20) { bg.style.background = "color-mix(in srgb, var(--sage) 20%, transparent)"; bg.style.justifyContent = "flex-start"; bg.style.color = "var(--sage)"; bg.textContent = "Complete"; }
+      else if (dragX < -20) { bg.style.background = "color-mix(in srgb, var(--rust) 20%, transparent)"; bg.style.justifyContent = "flex-end"; bg.style.color = "var(--rust)"; bg.textContent = "Delete"; }
+      else { bg.style.background = "transparent"; bg.textContent = ""; }
+    });
+    fg.addEventListener("touchend", () => {
+      dragging = false;
+      fg.style.transition = "transform 0.2s ease";
+      fg.style.transform = "translateX(0px)";
+      if (dragX > 70) toggleTask(id);
+      else if (dragX < -70) removeTask(id);
+      dragX = 0;
+    });
+  });
+}
+
+function maybeCelebrate() {
+  const todays = todaysTasks();
+  const total = todays.length, done = todays.filter(t => t.done).length;
+  const allDone = total > 0 && done === total;
+  if (allDone && !ui.prevAllDone) { fireConfetti(); ui.prevAllDone = true; }
+  if (!allDone) ui.prevAllDone = false;
+}
+function fireConfetti() {
+  if (ui.reduceMotion) return;
+  const layer = document.getElementById("confettiLayer");
+  const colorsArr = ["var(--gold)", "var(--sage)", "var(--rust)", "var(--ink)"];
+  let html = "";
+  for (let i=0;i<36;i++) {
+    const left = Math.random()*100, delay = Math.random()*0.4, dur = 1.6+Math.random()*1.2, rot = Math.random()*360, size = 6+Math.random()*6;
+    html += `<span style="position:absolute; left:${left}%; top:-5%; width:${size}px; height:${size*0.4}px; background:${colorsArr[i%4]}; border-radius:2px; opacity:0.9; transform:rotate(${rot}deg); animation: confettiFall ${dur}s ease-in ${delay}s forwards;"></span>`;
+  }
+  layer.innerHTML = html;
+  setTimeout(() => { layer.innerHTML = ""; }, 3200);
+}
+
+/* ---------------------------------- render: journal ---------------------------------- */
+
+function renderJournalPanelWrap() {
+  const el = document.getElementById("journalPanelWrap");
+  const show = !ui.isMobile || ui.mobileTab === "today";
+  el.style.display = show ? "block" : "none";
+  if (!show) return;
+  const note = data.notesByDate?.[key()] || "";
+  el.innerHTML = `
+    <div class="glass" style="padding:18px; margin-bottom:36px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <div class="panel-label" style="margin-bottom:0;">Journal your day <span style="opacity:0.6; text-transform:none; letter-spacing:normal;">(markdown supported)</span></div>
+        <div id="moodPicker" style="display:flex; gap:6px;"></div>
+      </div>
+      <textarea class="journal" id="journalArea" rows="4" placeholder="How did today actually go? **Bold**, *italics*, # headers, and - lists all render below.">${escapeHtml(note)}</textarea>
+      <div class="stat-row"><span id="wordCountLabel">0 words</span><span id="readTimeLabel">~1 min written</span></div>
+      <div class="md-body fade-in" id="journalPreview" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);"></div>
+    </div>
+  `;
+  const area = document.getElementById("journalArea");
+  const updatePreview = () => {
+    const val = area.value;
+    const wc = wordCount(val);
+    document.getElementById("wordCountLabel").textContent = `${wc} words`;
+    document.getElementById("readTimeLabel").textContent = `~${readTimeLabel(wc)} written`;
+    document.getElementById("journalPreview").innerHTML = val.trim() ? renderMarkdown(val) : "";
+  };
+  let saveTimer = null;
+  area.oninput = () => {
+    updatePreview();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => saveNote(area.value), 400);
+  };
+  updatePreview();
+  renderJournalMood();
+}
+function renderJournalMood() {
+  const el = document.getElementById("moodPicker");
+  if (!el) return;
+  const current = data.moodByDate?.[key()];
+  el.innerHTML = MOODS.map(m => `<button class="mood-btn ${current === m.key ? "active" : ""}" title="${m.label}" onclick="saveMood('${m.key}')">${m.emoji}</button>`).join("");
+}
+
+/* ---------------------------------- render: toolbar + history ---------------------------------- */
+
+function renderToolbarAndHistoryWrap() {
+  const el = document.getElementById("historySectionWrap");
+  const show = !ui.isMobile || ui.mobileTab === "history";
+  el.style.display = show ? "block" : "none";
+  if (!show) return;
+  el.innerHTML = `
+    <div class="no-print" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; align-items:center;">
+      <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:200px;">
+        ${ICONS.search}
+        <input id="searchInput" class="row-input" placeholder="Search tasks & journal entries... (press /)" value="${escapeHtml(ui.searchQuery)}"/>
+      </div>
+      <div id="statusFilters" style="display:flex; gap:8px;"></div>
+    </div>
+    <div style="border-top:1px solid var(--border); padding-top:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
+        <div class="panel-label" style="margin-bottom:0;">History</div>
+        <div class="no-print" id="rangeFilters" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  `;
+  document.getElementById("searchInput").oninput = (e) => { ui.searchQuery = e.target.value; renderHistoryList(); };
+  document.getElementById("searchInput").onkeydown = (e) => { if (e.key === "Escape") { ui.expandedDate = null; renderHistoryList(); } };
+
+  document.getElementById("statusFilters").innerHTML = ["all","completed","pending"].map(f =>
+    `<button class="filter-btn ${ui.statusFilter===f?"active":""}" style="text-transform:capitalize;" onclick="setStatusFilter('${f}')">${f}</button>`
+  ).join("");
+
+  document.getElementById("rangeFilters").innerHTML = [3,7,"all"].map(n =>
+    `<button class="filter-btn ${ui.historyRange===n?"active":""}" onclick="setHistoryRange('${n}')">${n==="all"?"From the start":`Last ${n} days`}</button>`
+  ).join("");
+
+  renderHistoryList();
+}
+function setStatusFilter(f) { ui.statusFilter = f; renderToolbarAndHistoryWrap(); }
+function setHistoryRange(n) { ui.historyRange = n === "all" ? "all" : Number(n); renderToolbarAndHistoryWrap(); }
+function toggleHistoryDate(k) { ui.expandedDate = ui.expandedDate === k ? null : k; renderHistoryList(); }
+
+function renderHistoryList() {
+  const el = document.getElementById("historyList");
+  if (!el) return;
+  const searchInput = document.getElementById("searchInput");
+  if (searchInput) searchInput.value = ui.searchQuery;
+  document.querySelectorAll("#statusFilters .filter-btn").forEach((b,i) => b.classList.toggle("active", ["all","completed","pending"][i]===ui.statusFilter));
+  document.querySelectorAll("#rangeFilters .filter-btn").forEach((b,i) => b.classList.toggle("active", [3,7,"all"][i]===ui.historyRange));
+
+  const historyDates = ui.historyRange === "all"
+    ? Array.from(new Set([...Object.keys(data.tasksByDate||{}), ...Object.keys(data.notesByDate||{})]))
+        .filter(k => k !== key()).sort((a,b)=>b.localeCompare(a)).map(parseKey)
+    : pastDates(ui.historyRange);
+
+  const q = ui.searchQuery.trim().toLowerCase();
+  const filtered = historyDates.filter(d => {
+    const k = todayKey(d);
+    const tasks = data.tasksByDate[k] || [];
+    const noteText = data.notesByDate?.[k] || "";
+    if (ui.statusFilter === "completed" && !(tasks.length && tasks.every(t=>t.done))) return false;
+    if (ui.statusFilter === "pending" && !(tasks.length && !tasks.every(t=>t.done))) return false;
+    if (!q) return true;
+    return tasks.some(t => t.text.toLowerCase().includes(q)) || noteText.toLowerCase().includes(q);
+  });
+
+  if (filtered.length === 0) {
+    el.innerHTML = `
+      <div style="text-align:center; padding:28px 0;">
+        <div style="font-size:30px; margin-bottom:8px;">📖</div>
+        <div style="color:var(--inkFaint); font-style:italic; font-family:'Fraunces',serif;">
+          ${q || ui.statusFilter!=="all" ? "Nothing matches that search yet." : "No past entries yet — come back after today."}
+        </div>
+      </div>`;
+    return;
+  }
+
+  el.innerHTML = filtered.map(d => {
+    const k = todayKey(d);
+    const tasks = data.tasksByDate[k] || [];
+    const done = tasks.filter(t=>t.done).length, total = tasks.length;
+    const dayNote = data.notesByDate?.[k];
+    const dayMood = MOODS.find(m => m.key === data.moodByDate?.[k]);
+    const isOpen = ui.expandedDate === k;
+    return `
+      <div class="history-wrap hover-lift">
+        <button class="history-row" onclick="toggleHistoryDate('${k}')">
+          <span style="display:flex; align-items:center; gap:8px; font-size:14px;">${isOpen?ICONS.chevronDown:ICONS.chevronRight} ${shortDate(d)} ${dayMood?dayMood.emoji:""}</span>
+          <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:${total>0 && done===total ? "var(--sage)" : "var(--inkDim)"};">${total>0?`${done}/${total} done`:"no entries"}</span>
+        </button>
+        ${isOpen ? `
+          <div class="slide-in" style="padding:0 8px 18px 26px;">
+            ${tasks.length===0 ? `<div style="font-size:13px; color:var(--inkFaint); font-style:italic;">Nothing logged this day.</div>` : ""}
+            ${tasks.map(t => `
+              <div style="display:flex; justify-content:space-between; font-size:14px; padding:4px 0; color:${t.done?"var(--inkDim)":"var(--ink)"};">
+                <span style="text-decoration:${t.done?"line-through":"none"};">${escapeHtml(t.text)}</span>
+                <span style="color:${t.done?"var(--sage)":"var(--rust)"}; font-size:12px;">${t.done?"Completed":"Pending"}</span>
+              </div>`).join("")}
+            ${dayNote ? `<div class="md-body" style="margin-top:10px; font-family:'Fraunces',serif; font-style:italic; font-size:14px; color:var(--inkDim);">${renderMarkdown(dayNote)}</div>` : ""}
+          </div>` : ""}
+      </div>`;
+  }).join("");
+}
+
+/* ---------------------------------- render: analytics ---------------------------------- */
+
+function renderAnalytics() {
+  const el = document.getElementById("analyticsWrap");
+  const show = ui.isMobile ? ui.mobileTab === "insights" : ui.showAnalytics;
+  el.style.display = show ? "block" : "none";
+  if (!show) { el.innerHTML = ""; return; }
+
+  const allKeys = Object.keys(data.tasksByDate || {}).sort();
+  const totalTasksAll = allKeys.reduce((a,k)=>a+(data.tasksByDate[k]?.length||0),0);
+  const totalDoneAll = allKeys.reduce((a,k)=>a+(data.tasksByDate[k]?.filter(t=>t.done).length||0),0);
+  const avgDailyTasks = allKeys.length ? (totalTasksAll/allKeys.length).toFixed(1) : "0.0";
+  const longest = computeLongestStreak();
+  const currentStreak = computeStreak();
+
+  const last14 = Array.from({length:14}).map((_,i)=>addDays(new Date(), -(13-i)));
+  const trendData = last14.map(d => {
+    const k = todayKey(d);
+    const tasks = data.tasksByDate[k] || [];
+    const pct = tasks.length ? Math.round((tasks.filter(t=>t.done).length/tasks.length)*100) : 0;
+    return { label: d.toLocaleDateString("en-US",{day:"numeric",month:"short"}), pct };
+  });
+
+  const last30Keys = allKeys.filter(k => parseKey(k) >= addDays(new Date(), -30));
+  const journaledDays = last30Keys.filter(k => (data.notesByDate?.[k]||"").trim().length>0).length;
+  const journalConsistency = last30Keys.length ? Math.round((journaledDays/last30Keys.length)*100) : 0;
+
+  const weekdayStats = {};
+  allKeys.forEach(k => {
+    const tasks = data.tasksByDate[k];
+    if (!tasks || !tasks.length) return;
+    const wd = parseKey(k).toLocaleDateString("en-US",{weekday:"long"});
+    if (!weekdayStats[wd]) weekdayStats[wd] = {done:0,total:0};
+    weekdayStats[wd].done += tasks.filter(t=>t.done).length;
+    weekdayStats[wd].total += tasks.length;
+  });
+  let bestDay = null, bestRate = -1;
+  Object.entries(weekdayStats).forEach(([wd,s]) => { const rate = s.total? s.done/s.total:0; if (rate>bestRate){bestRate=rate;bestDay=wd;} });
+
+  const avgCompletionRate = totalTasksAll ? totalDoneAll/totalTasksAll : 0;
+  const productivityScore = Math.round(Math.min(100, avgCompletionRate*55 + Math.min(currentStreak,20)*2 + journalConsistency*0.15));
+
+  const insights = [];
+  if (bestDay) insights.push(`${bestDay}s are your strongest day — completion rate peaks then.`);
+  if (journalConsistency < 40) insights.push("Journaling less than half your active days — a short daily line helps spot patterns.");
+  else insights.push(`You've journaled on ${journalConsistency}% of your recent active days — solid reflection habit.`);
+  const todays = todaysTasks();
+  const doneToday = todays.filter(t=>t.done).length;
+  if (currentStreak===0 && todays.length>0 && doneToday<todays.length) insights.push(`${todays.length-doneToday} task${todays.length-doneToday===1?"":"s"} left today to start a new streak.`);
+  if (avgCompletionRate < 0.5 && totalTasksAll>0) insights.push("Try setting fewer, more specific tasks — smaller lists tend to finish more completely.");
+
+  // simple inline SVG line chart for the 14-day trend
+  const chartW = 600, chartH = 140, pad = 24;
+  const stepX = (chartW - pad*2) / (trendData.length-1);
+  const pts = trendData.map((d,i) => {
+    const x = pad + i*stepX;
+    const y = chartH - pad - (d.pct/100)*(chartH - pad*2);
+    return `${x},${y}`;
+  }).join(" ");
+  const dots = trendData.map((d,i) => {
+    const x = pad + i*stepX, y = chartH - pad - (d.pct/100)*(chartH - pad*2);
+    return `<circle cx="${x}" cy="${y}" r="3" fill="var(--gold)"><title>${d.label}: ${d.pct}%</title></circle>`;
+  }).join("");
+
+  // heatmap
+  const weeks = 20;
+  const start = addDays(new Date(), -(weeks*7-1));
+  let heatCols = "";
+  for (let w=0; w<weeks; w++) {
+    let col = "";
+    for (let i=0;i<7;i++) {
+      const d = addDays(start, w*7+i);
+      const isFuture = d > new Date();
+      const k = todayKey(d);
+      const tasks = data.tasksByDate[k];
+      let bg = "var(--border)";
+      if (tasks && tasks.length) {
+        const pct = tasks.filter(t=>t.done).length / tasks.length;
+        bg = pct===0 ? "color-mix(in srgb, var(--rust) 33%, transparent)" : pct<0.5 ? "color-mix(in srgb, var(--gold) 33%, transparent)" : pct<1 ? "color-mix(in srgb, var(--gold) 67%, transparent)" : "var(--sage)";
+      }
+      col += `<div class="heat-cell" title="${shortDate(d)}" style="background:${isFuture?"transparent":bg}; ${isFuture?"border:1px dashed var(--border);":""}"></div>`;
+    }
+    heatCols += `<div class="heat-col">${col}</div>`;
+  }
+
+  el.innerHTML = `
+    <div class="glass slide-in" style="padding:20px; margin-bottom:32px;">
+      <div style="font-family:'Fraunces',serif; font-style:italic; font-size:20px; margin-bottom:16px;">Productivity insights</div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-val">${productivityScore}</div><div class="stat-lbl">Productivity score</div></div>
+        <div class="stat-card"><div class="stat-val">${avgDailyTasks}</div><div class="stat-lbl">Avg tasks / day</div></div>
+        <div class="stat-card"><div class="stat-val">${totalDoneAll}</div><div class="stat-lbl">Total completed</div></div>
+        <div class="stat-card"><div class="stat-val">${journalConsistency}%</div><div class="stat-lbl">Journal consistency</div></div>
+      </div>
+      <div style="margin-bottom:20px;">
+        <div class="panel-label">14-day completion trend</div>
+        <svg viewBox="0 0 ${chartW} ${chartH}" style="width:100%; height:160px;">
+          <polyline points="${pts}" fill="none" stroke="var(--gold)" stroke-width="2"/>
+          ${dots}
+        </svg>
+      </div>
+      <div style="margin-bottom:20px;">
+        <div class="panel-label">Activity heatmap</div>
+        <div style="display:flex; gap:3px; overflow-x:auto; padding-bottom:6px;">${heatCols}</div>
+      </div>
+      <div>
+        <div class="panel-label">Recommendations</div>
+        <ul style="margin:0; padding-left:18px; font-size:14px; line-height:1.7;">${insights.map(s=>`<li>${escapeHtml(s)}</li>`).join("")}</ul>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------------------------------- mobile nav / FAB / sheets ---------------------------------- */
+
+function renderBottomNav() {
+  const nav = document.getElementById("bottomNav");
+  if (!ui.isMobile) { nav.style.display = "none"; return; }
+  nav.style.display = "flex";
+  const tabs = [
+    { id: "today", label: "Today", icon: ICONS.sun },
+    { id: "plan", label: "Plan", icon: ICONS.moon },
+    { id: "history", label: "History", icon: ICONS.history },
+    { id: "insights", label: "Insights", icon: ICONS.bar },
+  ];
+  nav.innerHTML = tabs.map(t => `<button class="nav-btn ${ui.mobileTab===t.id?"active":""}" onclick="setMobileTab('${t.id}')">${t.icon}${t.label}</button>`).join("");
+}
+function setMobileTab(id) {
+  ui.mobileTab = id;
+  renderBottomNav();
+  renderFab();
+  renderPlanPanelWrap();
+  renderTodayPanelWrap();
+  renderJournalPanelWrap();
+  renderToolbarAndHistoryWrap();
+  renderAnalytics();
+}
+function renderFab() {
+  const fab = document.getElementById("fab");
+  const show = ui.isMobile && ui.mobileTab === "today";
+  fab.style.display = show ? "flex" : "none";
+  fab.innerHTML = ICONS.plus.replace('width="16" height="16"', 'width="26" height="26"');
+  fab.onclick = () => openQuickAdd();
+}
+function openQuickAdd() {
+  const overlay = document.getElementById("quickAddOverlay");
+  overlay.style.display = "flex";
+  overlay.innerHTML = `
+    <div class="sheet slide-in" onclick="event.stopPropagation()">
+      <div style="width:36px; height:4px; background:var(--border); border-radius:2px; margin:0 auto 16px;"></div>
+      <div style="font-family:'Fraunces',serif; font-style:italic; font-size:18px; margin-bottom:12px;">Add a task for today</div>
+      <div style="display:flex; gap:10px;">
+        <input id="quickAddInput" autofocus placeholder="What needs doing?" style="flex:1; background:var(--panel); border:1px solid var(--border); border-radius:8px; color:var(--ink); font-size:16px; padding:12px 14px;"/>
+        <button id="quickAddSubmit" style="background:var(--gold); border:none; border-radius:8px; color:var(--bg); padding:0 18px; font-weight:600; cursor:pointer; min-width:60px;">Add</button>
+      </div>
+    </div>
+  `;
+  overlay.onclick = closeQuickAdd;
+  document.getElementById("quickAddInput").focus();
+  const submit = () => {
+    const val = document.getElementById("quickAddInput").value.trim();
+    if (!val) return;
+    const todays = todaysTasks();
+    const task = { id: `${Date.now()}`, no: entryNo, text: val, done: false, recurring: false };
+    entryNo++;
+    persist({ ...data, tasksByDate: { ...data.tasksByDate, [key()]: [...todays, task] } });
+    renderTodayList(); renderMetaStrip(); maybeCelebrate();
+    closeQuickAdd();
+  };
+  document.getElementById("quickAddSubmit").onclick = submit;
+  document.getElementById("quickAddInput").onkeydown = (e) => { if (e.key === "Enter") submit(); };
+}
+function closeQuickAdd() { document.getElementById("quickAddOverlay").style.display = "none"; }
+
+/* ---------------------------------- onboarding ---------------------------------- */
+
+function maybeShowOnboarding() {
+  if (data.settings?.onboarded) return;
+  const overlay = document.getElementById("onboardingOverlay");
+  overlay.style.display = "flex";
+  overlay.innerHTML = `
+    <div class="modal-card glass slide-in">
+      <div style="display:flex; justify-content:center; margin-bottom:12px;">${logoMarkSVG(40,"var(--gold)")}</div>
+      <div style="font-family:'Fraunces',serif; font-style:italic; font-size:24px; margin-bottom:10px;">Welcome to U-Make Life</div>
+      <div style="font-size:14px; color:var(--inkDim); line-height:1.7; margin-bottom:20px; text-align:left;">
+        • <strong>Today</strong> — write and check off today's tasks<br/>
+        • <strong>Plan</strong> — jot down tomorrow's tasks tonight; they'll appear automatically the next day<br/>
+        • <strong>History</strong> — search and revisit any past day<br/>
+        • <strong>Insights</strong> — streaks, trends, and a productivity score
+      </div>
+      <button id="onboardingDone" style="background:var(--gold); border:none; border-radius:8px; color:var(--bg); padding:10px 24px; font-weight:600; cursor:pointer; font-size:14px;">Let's begin</button>
+    </div>
+  `;
+  document.getElementById("onboardingDone").onclick = () => {
+    overlay.style.display = "none";
+    saveSettings({ onboarded: true });
+  };
+}
+
+/* ---------------------------------- layout build ---------------------------------- */
+
+function buildLayout() {
+  const wrap = document.getElementById("wrap");
+  wrap.innerHTML = `
+    <div class="header-row" id="headerRow"></div>
+    <div class="quote-box fade-in" id="quoteBox">"${quoteForDate(key())}"</div>
+    <div class="strip" id="metaStrip"></div>
+    <div id="analyticsWrap"></div>
+    <div id="planPanelWrap"></div>
+    <div id="todayPanelWrap"></div>
+    <div id="journalPanelWrap"></div>
+    <div id="historySectionWrap"></div>
+    <div style="text-align:center; font-size:12px; color:var(--inkFaint); font-family:'IBM Plex Mono',monospace; margin-top:40px;" id="footerSummary"></div>
+    <div style="text-align:center; font-size:12px; color:var(--inkFaint); font-family:'IBM Plex Mono',monospace; margin-top:14px; padding-top:14px; border-top:1px dashed var(--border);">
+      Crafted by Abhinaya Tripathee ·
+      <a href="https://github.com/abhinaya-codex" target="_blank" rel="noopener noreferrer">github.com/abhinaya-codex</a>
+    </div>
+  `;
+  renderHeader();
+  renderMetaStrip();
+  renderAnalytics();
+  renderPlanPanelWrap();
+  renderTodayPanelWrap();
+  renderJournalPanelWrap();
+  renderToolbarAndHistoryWrap();
+  renderBottomNav();
+  renderFab();
+  renderFooterSummary();
+}
+function renderFooterSummary() {
+  const todays = todaysTasks();
+  const done = todays.filter(t=>t.done).length;
+  document.getElementById("footerSummary").textContent = `${done} of ${todays.length} tasks completed today · goal ${ui.dailyGoal} · saved automatically`;
+}
+const _origRenderTodayList = renderTodayList;
+renderTodayList = function() { _origRenderTodayList(); renderFooterSummary(); };
+
+/* ---------------------------------- init ---------------------------------- */
+
+async function init() {
+  document.getElementById("splashLogo").innerHTML = logoMarkSVG(44, "var(--gold)");
+  try {
+    const res = await storageGet(STORAGE_KEY);
+    if (res && res.value) {
+      const parsed = JSON.parse(res.value);
+      data = { tasksByDate:{}, notesByDate:{}, moodByDate:{}, plannedByDate:{}, settings:{}, ...parsed };
+      entryNo = Object.values(data.tasksByDate||{}).reduce((a,arr)=>a+arr.length,0) + 1;
+      if (data.settings?.theme) ui.theme = data.settings.theme;
+      if (data.settings?.dailyGoal) ui.dailyGoal = data.settings.dailyGoal;
+    }
+  } catch (e) { /* first run */ }
+
+  document.body.classList.toggle("light", ui.theme === "light");
+  document.body.classList.toggle("mobile", ui.isMobile);
+
+  autoMigratePlanned();
+
+  document.getElementById("splash").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  buildLayout();
+  maybeShowOnboarding();
+
+  window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", (e) => { ui.reduceMotion = e.matches; });
+  window.matchMedia("(max-width: 768px)").addEventListener?.("change", (e) => {
+    ui.isMobile = e.matches;
+    document.body.classList.toggle("mobile", ui.isMobile);
+    buildLayout();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const tag = document.activeElement?.tagName;
+    const typing = tag === "INPUT" || tag === "TEXTAREA";
+    if (e.key === "/" && !typing) { e.preventDefault(); document.getElementById("searchInput")?.focus(); }
+    else if (e.key === "n" && !typing) { e.preventDefault(); document.getElementById("taskInput")?.focus(); }
+    else if (e.key === "Escape") { ui.expandedDate = null; renderHistoryList(); closeQuickAdd(); }
+  });
+}
+init();
+</script>
+</body>
+</html>
